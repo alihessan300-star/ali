@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سيستم كاشير مطعم بابا</title>
+    <style>
+        :root {
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --text-color: #1c1e21;
+            --primary-color: #2e7d32;
+            --accent-color: #e67e22;
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #18191a;
+            --card-bg: #242526;
+            --text-color: #e4e6eb;
+            --primary-color: #81c784;
+            --shadow: 0 4px 6px rgba(0,0,0,0.4);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            transition: all 0.3s ease;
+        }
+
+        #login-screen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #2e7d32, #1b5e20);
+        }
+
+        .login-box {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            text-align: center;
+            width: 320px;
+        }
+
+        .login-box h2 { color: #333; margin-bottom: 20px; }
+
+        .login-box input {
+            width: 90%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .login-box input:focus { border-color: #2e7d32; }
+
+        .login-box button {
+            background: #2e7d32;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        #main-system { display: none; padding: 20px; }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+        }
+
+        .container { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 15px;
+        }
+
+        .item-card {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: 0.2s;
+        }
+
+        .item-card:hover { border-color: var(--primary-color); transform: translateY(-3px); }
+        .item-card h4 { margin: 10px 0 5px; font-size: 1.1rem; }
+        .item-card p { color: var(--accent-color); font-weight: bold; margin: 5px 0; }
+        .item-card small { color: #888; background: #eee; padding: 2px 8px; border-radius: 10px; }
+
+        .cart-panel {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #eee;
+            padding: 10px 0;
+            font-weight: 500;
+        }
+
+        .total-section {
+            margin-top: 20px;
+            font-size: 1.4rem;
+            border-top: 3px solid var(--primary-color);
+            padding-top: 15px;
+            color: var(--primary-color);
+        }
+
+        .btn-theme { padding: 10px 15px; cursor: pointer; border-radius: 8px; border: 1px solid #ccc; background: white; font-weight: bold; }
+        .btn-print { background: var(--primary-color); color: white; width: 100%; padding: 12px; border: none; margin-top: 10px; cursor: pointer; border-radius: 8px; font-size: 16px; font-weight: bold; }
+        
+        @media (max-width: 768px) {
+            .container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-box">
+            <h2>🔐 دخول النظام</h2>
+            <input type="text" id="username" placeholder="اسم المستخدم">
+            <input type="password" id="password" placeholder="كلمة المرور">
+            <button onclick="login()">دخول</button>
+            <p id="login-error" style="color: red; display: none; margin-top: 10px;">البيانات غير صحيحة، حاول مجدداً</p>
+            <p style="font-size: 12px; color: #777; margin-top: 15px;">تلميح: admin / 123</p>
+        </div>
+    </div>
+
+    <div id="main-system">
+        <header>
+            <h2 style="margin:0">مطعم بابا - نظام الكاشير 🍔</h2>
+            <div>
+                <button class="btn-theme" onclick="toggleTheme()">🌓 تغيير الوضع</button>
+                <button class="btn-theme" style="background: #f8d7da; color: #721c24; border-color: #f5c6cb;" onclick="location.reload()">تسجيل خروج</button>
+            </div>
+        </header>
+
+        <div class="container">
+            <div class="menu-section">
+                <h3 style="margin-top:0">القائمة المتاحة</h3>
+                <div class="menu-grid" id="menu-items"></div>
+            </div>
+
+            <div class="cart-panel">
+                <h3 style="margin-top:0">🛒 طلبات الطاولة</h3>
+                <div id="cart-list">
+                    <p style="text-align: center; color: #888;">لم يتم اختيار أصناف بعد</p>
+                </div>
+                <div class="total-section">
+                    <strong>الإجمالي النهائي: </strong> <span id="total-price">0</span> ج.م
+                </div>
+                <button class="btn-print" onclick="printCheck()">🖨️ طباعة الفاتورة</button>
+                <button class="btn-print" style="background: #95a5a6;" onclick="clearCart()">🗑️ تفريغ السلة</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // بيانات المطعم من الصورة
+        const menuData = [
+            { id: 1, name: "وجبة كفتة بلدي", price: 60, cat: "مشويات" },
+            { id: 2, name: "فرخة مشوية كاملة", price: 120, cat: "مشويات" },
+            { id: 3, name: "وجبة سوبر كرانشي", price: 55, cat: "وجبات غربي" },
+            { id: 4, name: "باستا سي فود", price: 50, cat: "باستا" },
+            { id: 5, name: "بروست (8 قطع)", price: 120, cat: "بروست" },
+            { id: 6, name: "ريزو ستربس دبل", price: 50, cat: "ريزو" },
+            { id: 7, name: "عرض الصحبة", price: 200, cat: "عروض" },
+            { id: 8, name: "لازانيا", price: 45, cat: "باستا" },
+            { id: 9, name: "وجبة جمبري بانيه", price: 70, cat: "وجبات غربي" },
+            { id: 10, name: "شيش طاووق (كيلو)", price: 200, cat: "مشويات" }
+        ];
+
+        let cart = [];
+
+        // نظام الدخول المعدل
+        function login() {
+            const user = document.getElementById('username').value.trim().toLowerCase();
+            const pass = document.getElementById('password').value.trim();
+            
+            // بيقبل admin و 123 بكل أشكالها
+            if(user === "admin" && (pass === "123" || pass === "١٢٣")) {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('main-system').style.display = 'block';
+                renderMenu();
+            } else {
+                document.getElementById('login-error').style.display = 'block';
+            }
+        }
+
+        function renderMenu() {
+            const menuContainer = document.getElementById('menu-items');
+            menuContainer.innerHTML = menuData.map(item => `
+                <div class="item-card" onclick="addToCart(${item.id})">
+                    <small>${item.cat}</small>
+                    <h4>${item.name}</h4>
+                    <p>${item.price} جنيه</p>
+                </div>
+            `).join('');
+        }
+
+        function addToCart(id) {
+            const item = menuData.find(i => i.id === id);
+            cart.push(item);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const cartList = document.getElementById('cart-list');
+            const totalSpan = document.getElementById('total-price');
+            
+            if(cart.length === 0) {
+                cartList.innerHTML = '<p style="text-align: center; color: #888;">لم يتم اختيار أصناف بعد</p>';
+                totalSpan.innerText = "0";
+                return;
+            }
+
+            cartList.innerHTML = cart.map((item) => `
+                <div class="cart-item">
+                    <span>${item.name}</span>
+                    <span>${item.price} ج.م</span>
+                </div>
+            `).join('');
+
+            const total = cart.reduce((sum, item) => sum + item.price, 0);
+            totalSpan.innerText = total;
+        }
+
+        function clearCart() {
+            cart = [];
+            updateCartUI();
+        }
+
+        function printCheck() {
+            if(cart.length === 0) return alert("من فضلك اختر أصناف أولاً!");
+            const total = document.getElementById('total-price').innerText;
+            alert("✅ تم استخراج الفاتورة بنجاح!\nالإجمالي: " + total + " جنيه");
+            clearCart();
+        }
+
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const targetTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', targetTheme);
+        }
+    </script>
+</body>
+</html>
